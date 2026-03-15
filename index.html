@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 完全解説セミナー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap');
+
+  :root {
+    --cyan: #00d4ff;
+    --cyan-soft: #66e0ff;
+    --purple: #a855f7;
+    --purple-soft: #c084fc;
+    --pink: #f472b6;
+    --bg-1: #0b0f1a;
+    --bg-2: #0d1224;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.08);
+    --text: #eef2f7;
+    --text-dim: rgba(238,242,247,0.45);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg-1);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== SLIDE ===== */
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    padding: 56px 72px;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* --- BG Themes --- */
+  .slide.bg-dark {
+    background: linear-gradient(160deg, #0b0f1a 0%, #111827 100%);
+  }
+  .slide.bg-deep {
+    background: linear-gradient(160deg, #070b14 0%, #0f172a 50%, #0b1120 100%);
+  }
+  .slide.bg-navy {
+    background: linear-gradient(160deg, #0c1029 0%, #162044 50%, #0e1530 100%);
+  }
+  .slide.bg-subtle {
+    background: linear-gradient(160deg, #0d1224 0%, #131b35 100%);
+  }
+  .slide.bg-gradient {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+  }
+  .slide.bg-warm {
+    background: linear-gradient(160deg, #0f0a1a 0%, #1a1030 50%, #120e20 100%);
+  }
+
+  /* Ambient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .orb-cyan {
+    background: var(--cyan);
+    width: 400px; height: 400px;
+    top: -100px; right: -80px;
+  }
+  .orb-purple {
+    background: var(--purple);
+    width: 350px; height: 350px;
+    bottom: -80px; left: -60px;
+  }
+  .orb-pink {
+    background: var(--pink);
+    width: 300px; height: 300px;
+    top: 50%; left: -80px;
+    transform: translateY(-50%);
+  }
+  .orb-center {
+    background: var(--cyan);
+    width: 500px; height: 500px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    opacity: 0.06;
+  }
+
+  /* ===== TYPOGRAPHY ===== */
+  .cyan { color: var(--cyan); }
+  .purple { color: var(--purple-soft); }
+  .text-center { text-align: center; }
+  .dim { color: var(--text-dim); }
+
+  h1 { font-size: 3.2rem; font-weight: 900; line-height: 1.3; }
+  h2 { font-size: 2.4rem; font-weight: 900; line-height: 1.35; }
+  p  { font-size: 1.5rem; line-height: 1.8; }
+
+  .label {
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--purple-soft);
+    margin-bottom: 12px;
+  }
+
+  .flex-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .z1 { position: relative; z-index: 1; }
+
+  /* ===== LISTS ===== */
+  .blist {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+  }
+  .blist li {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 2.3;
+    padding-left: 28px;
+    position: relative;
+  }
+  .blist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,212,255,0.4);
+  }
+  .blist.dim-dots li::before {
+    background: var(--text-dim);
+    box-shadow: none;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 32px;
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 1;
+  }
+  .card-glow {
+    background: linear-gradient(135deg, rgba(0,212,255,0.07), rgba(168,85,247,0.05));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 20px;
+    padding: 32px 48px;
+    position: relative;
+    z-index: 1;
+  }
+  .card-highlight {
+    background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(168,85,247,0.06));
+    border: 2px solid rgba(0,212,255,0.35);
+    border-radius: 24px;
+    padding: 36px 64px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== TAGS ===== */
+  .tag {
+    display: inline-block;
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 100px;
+    padding: 10px 28px;
+    color: var(--purple-soft);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+  }
+  .tag-cyan {
+    background: rgba(0,212,255,0.08);
+    border-color: rgba(0,212,255,0.25);
+    color: var(--cyan);
+  }
+
+  /* ===== ICONS ===== */
+  .icon-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid rgba(168,85,247,0.35);
+    object-fit: cover;
+    box-shadow: 0 0 40px rgba(168,85,247,0.12);
+  }
+  .icon-sm {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,212,255,0.25);
+    object-fit: cover;
+  }
+
+  /* ===== COMPARE ===== */
+  .cmp {
+    width: 88%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .cmp td { padding: 20px 24px; font-weight: 700; }
+  .cmp-label {
+    text-align: right;
+    color: var(--text-dim);
+    font-size: 1.3rem;
+    width: 130px;
+    padding-right: 20px;
+  }
+  .cmp-old {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    text-align: center;
+    color: rgba(255,255,255,0.25);
+    font-size: 1.6rem;
+    width: 160px;
+    text-decoration: line-through;
+    text-decoration-color: rgba(244,114,182,0.4);
+  }
+  .cmp-arrow {
+    text-align: center;
+    font-size: 1.4rem;
+    width: 50px;
+    color: var(--cyan);
+    opacity: 0.4;
+  }
+  .cmp-new {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(168,85,247,0.05));
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 14px;
+    text-align: center;
+    color: var(--text);
+    font-size: 1.5rem;
+  }
+
+  /* ===== STEP CARDS ===== */
+  .steps {
+    display: flex;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .step {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .step-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: #000;
+    font-weight: 900;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+  }
+
+  /* ===== REASON CARDS ===== */
+  .reasons {
+    display: flex;
+    gap: 24px;
+    width: 92%;
+    position: relative;
+    z-index: 1;
+  }
+  .reason {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+  }
+  .reason-icon {
+    font-size: 2.4rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .reason h3 {
+    color: var(--cyan);
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .reason p {
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .reason .keyword {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* ===== QUESTION ===== */
+  .q-icon {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(168,85,247,0.08));
+    border: 1px solid rgba(168,85,247,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    margin-bottom: 24px;
+  }
+  .comment-box {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(168,85,247,0.1), rgba(0,212,255,0.06));
+    border: 1px solid rgba(168,85,247,0.25);
+    border-radius: 14px;
+    padding: 16px 44px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--purple-soft);
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    width: 56px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    border-radius: 3px;
+    margin: 20px auto;
+  }
+
+  /* ===== NAVIGATION ===== */
+  .nav {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+  .nav button {
+    padding: 10px 28px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    background: rgba(11,15,26,0.9);
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(20px);
+    transition: all 0.2s;
+  }
+  .nav button:hover {
+    border-color: rgba(0,212,255,0.3);
+    color: var(--cyan);
+  }
+  .slide-counter {
+    position: fixed;
+    bottom: 26px;
+    right: 28px;
+    color: rgba(255,255,255,0.15);
+    font-size: 0.8rem;
+    z-index: 100;
+  }
+  .page-num {
+    position: absolute;
+    bottom: 20px;
+    right: 28px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.15);
+    z-index: 2;
+  }
+
+  /* ===== LAYOUT ===== */
+  .row { display: flex; gap: 36px; align-items: stretch; position: relative; z-index: 1; }
+  .col { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ========== 01: タイトル ========== -->
+<div class="slide bg-deep active">
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-purple"></div>
+  <div class="flex-center">
+    <p style="font-size:1.2rem; color:var(--text-dim); letter-spacing:0.2em; margin-bottom:20px;">忙しいあなたの「時間」を生み出す</p>
+    <h1 class="cyan" style="font-size:5.5rem; margin-bottom:4px;">Claude Code</h1>
+    <h1 style="font-size:3rem; color:var(--text); margin-bottom:32px;">完全解説セミナー</h1>
+    <p style="font-size:1.15rem; color:var(--text-dim); margin-bottom:40px;">3/15（土）21:00〜</p>
+    <div style="display:flex; gap:56px;">
+      <div style="text-align:center;">
+        <img src="icon_yuu_sm.png" alt="ゆう" class="icon-sm">
+        <p style="font-size:1rem; font-weight:700; margin-top:8px;">ゆう</p>
+      </div>
+      <div style="text-align:center;">
+        <img src="icon_saimama_sm.png" alt="サイママ" class="icon-sm">
+        <p style="font-size:1rem; font-weight:700; margin-top:8px;">サイママ</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 02: 質問 — なんのAI使ってる？ ========== -->
+<div class="slide bg-gradient">
+  <div class="orb orb-purple" style="top:-80px; left:50%; transform:translateX(-50%);"></div>
+  <div class="flex-center">
+    <div class="q-icon">💬</div>
+    <h1 style="font-size:2.8rem; margin-bottom:12px;">ところで皆さん、</h1>
+    <h1 class="cyan" style="font-size:3.2rem; margin-bottom:32px;">いつもなんのAI使ってますか？</h1>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-bottom:36px;">
+      <span class="tag tag-cyan">ChatGPT</span>
+      <span class="tag tag-cyan">Gemini</span>
+      <span class="tag tag-cyan">Claude</span>
+      <span class="tag tag-cyan">Copilot</span>
+      <span class="tag tag-cyan">その他</span>
+    </div>
+    <div class="comment-box">Zoomのチャットでぜひ教えてください！</div>
+  </div>
+  <div class="page-num">02</div>
+</div>
+
+<!-- ========== 03: セミナーゴール（シンプル版） ========== -->
+<div class="slide bg-navy">
+  <div class="orb orb-cyan" style="top:auto; bottom:-60px; right:20%;"></div>
+  <div class="flex-center">
+    <span class="label">TODAY'S GOAL</span>
+    <h1 class="cyan" style="font-size:2.6rem; margin-bottom:36px;">このセミナーが終わる頃、あなたは...</h1>
+    <div style="display:flex; gap:20px; flex-direction:column; align-items:center;">
+      <div class="card-glow" style="padding:20px 48px; width:fit-content;">
+        <p style="font-size:1.8rem; font-weight:900;">「自分にもできそう」と思える</p>
+      </div>
+      <div class="card-glow" style="padding:20px 48px; width:fit-content;">
+        <p style="font-size:1.8rem; font-weight:900;">Claude Codeの<span class="cyan">無限の可能性</span>を感じる</p>
+      </div>
+      <div class="card-glow" style="padding:20px 48px; width:fit-content;">
+        <p style="font-size:1.8rem; font-weight:900;">「<span class="cyan">時間の使い方</span>が変わる」未来が見える</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">03</div>
+</div>
+
+<!-- ========== 04: 自己紹介 ========== -->
+<div class="slide bg-subtle">
+  <div class="orb orb-pink"></div>
+  <div class="orb orb-cyan" style="top:auto; bottom:-60px; right:-40px;"></div>
+  <div style="display:flex; flex-direction:column; height:100%; justify-content:center; align-items:center; position:relative; z-index:1;">
+    <span class="label">ABOUT US</span>
+    <h2 class="text-center" style="margin-bottom:32px; font-size:2.4rem;">自己紹介</h2>
+    <div class="row" style="width:88%;">
+      <div class="col" style="text-align:center;">
+        <img src="icon_yuu.png" alt="ゆう" class="icon-circle" style="margin-bottom:14px;">
+        <h2 class="cyan" style="font-size:1.8rem; margin-bottom:16px;">ゆう</h2>
+        <div style="text-align:left; padding-left:12px;">
+          <ul class="blist">
+            <li style="font-size:1.15rem; line-height:2;">AIエージェント活用の専門家</li>
+            <li style="font-size:1.15rem; line-height:2;">寝る前にAIを回して、起きたら<br>　作業が終わってる生活</li>
+            <li style="font-size:1.15rem; line-height:2;">Threads複数垢運用・コンサル・<br>　完全自動化・本業...最前線で活躍中</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col" style="text-align:center;">
+        <img src="icon_saimama.png" alt="サイママ" class="icon-circle" style="margin-bottom:14px;">
+        <h2 class="cyan" style="font-size:1.8rem; margin-bottom:16px;">サイママ</h2>
+        <div style="text-align:left; padding-left:12px;">
+          <ul class="blist">
+            <li style="font-size:1.15rem; line-height:2;">Claude Codeで自分のクローンを<br>　生み出すママ</li>
+            <li style="font-size:1.15rem; line-height:2;">家族も子育ても自分の事も<br>　優先した生活</li>
+            <li style="font-size:1.15rem; line-height:2;">たくさん失敗したから<br>　「初心者目線」が分かる</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">04</div>
+</div>
+
+<!-- ========== 05: こんな毎日 ========== -->
+<div class="slide bg-dark">
+  <div class="orb orb-pink" style="left:auto; right:-80px; top:20%;"></div>
+  <div style="display:flex; flex-direction:column; height:100%; justify-content:center; padding-left:60px; position:relative; z-index:1;">
+    <h1 class="cyan" style="font-size:2.8rem; margin-bottom:40px;">こんな毎日、送っていませんか？</h1>
+    <ul class="blist">
+      <li>投稿作るのに30分かかる</li>
+      <li>ネタが思いつかない</li>
+      <li>1アカウントで精一杯</li>
+      <li>noteを作りたいけど書けない</li>
+      <li>頑張ってるのに成果が出ない</li>
+    </ul>
+  </div>
+  <div class="page-num">05</div>
+</div>
+
+<!-- ========== 06: 時間が足りない ========== -->
+<div class="slide bg-dark">
+  <div class="orb orb-purple" style="bottom:auto; top:30%; left:50%; transform:translateX(-50%);"></div>
+  <div class="flex-center">
+    <div style="margin-bottom:36px;">
+      <p style="font-size:2rem; font-weight:700; line-height:2.2; color:var(--text-dim);">どんな投稿が良いの？</p>
+      <p style="font-size:2rem; font-weight:700; line-height:2.2; color:var(--text-dim);">実際に作っても伸びない。</p>
+      <p style="font-size:2rem; font-weight:700; line-height:2.2; color:var(--text-dim);">あの人と何が違う？？</p>
+      <p style="font-size:2rem; font-weight:700; line-height:2.2; color:var(--text-dim);">「交流」が大事！？</p>
+    </div>
+    <div class="card-highlight">
+      <p class="cyan" style="font-size:2.6rem; font-weight:900;">...もう時間が足りなーーーーいっ！！</p>
+    </div>
+  </div>
+  <div class="page-num">06</div>
+</div>
+
+<!-- ========== 07: サイママでした ========== -->
+<div class="slide bg-deep">
+  <div class="orb orb-center"></div>
+  <div class="flex-center">
+    <h1 style="font-size:3rem;">これ、数ヶ月前のサイママでした。</h1>
+    <div class="divider" style="margin:32px auto;"></div>
+  </div>
+  <div class="page-num">07</div>
+</div>
+
+<!-- ========== 08: それが...（比較表・視認性改善） ========== -->
+<div class="slide bg-navy">
+  <div class="orb orb-cyan" style="top:20%; right:10%;"></div>
+  <div class="flex-center">
+    <h2 class="cyan" style="font-size:2.4rem; margin-bottom:32px;">それが...</h2>
+    <table class="cmp">
+      <tr>
+        <td class="cmp-label">投稿作成</td>
+        <td class="cmp-old">30分</td>
+        <td class="cmp-arrow">→</td>
+        <td class="cmp-new"><span class="cyan" style="font-size:1.8rem;">5分</span></td>
+      </tr>
+      <tr>
+        <td class="cmp-label">アカウント</td>
+        <td class="cmp-old">1つ</td>
+        <td class="cmp-arrow">→</td>
+        <td class="cmp-new"><span class="cyan" style="font-size:1.8rem;">複数</span></td>
+      </tr>
+      <tr>
+        <td class="cmp-label">空いた時間</td>
+        <td class="cmp-old">—</td>
+        <td class="cmp-arrow">→</td>
+        <td class="cmp-new"><span class="cyan">交流・リサーチ</span><br><span style="font-size:1.2rem; color:var(--text-dim);">家族や自分を大事にする時間</span></td>
+      </tr>
+    </table>
+    <p class="cyan" style="font-size:2rem; font-weight:900; margin-top:32px;">に変わります。</p>
+  </div>
+  <div class="page-num">08</div>
+</div>
+
+<!-- ========== 09: Claude Code ========== -->
+<div class="slide bg-deep">
+  <div class="orb orb-center" style="opacity:0.08;"></div>
+  <div class="flex-center">
+    <p style="font-size:1.5rem; color:var(--text-dim); letter-spacing:0.15em; margin-bottom:32px;">何が変わったのか？</p>
+    <div class="card-highlight" style="padding:40px 80px;">
+      <h1 class="cyan" style="font-size:5.5rem; letter-spacing:0.05em;">Claude Code</h1>
+    </div>
+  </div>
+  <div class="page-num">09</div>
+</div>
+
+<!-- ========== 10: 従来AIとの比較 ========== -->
+<div class="slide bg-subtle">
+  <div class="orb orb-cyan" style="top:-60px; left:60%;"></div>
+  <div class="orb orb-purple" style="bottom:-80px; left:20%;"></div>
+  <div style="display:flex; flex-direction:column; height:100%; justify-content:center; align-items:center; position:relative; z-index:1;">
+    <span class="label">COMPARISON</span>
+    <h1 class="cyan text-center" style="font-size:2.6rem; margin-bottom:32px;">従来のAIとの圧倒的な差</h1>
+    <div class="row" style="width:90%;">
+      <div class="col">
+        <div class="card" style="height:100%; border-color:rgba(255,255,255,0.06);">
+          <h3 style="font-size:1.5rem; margin-bottom:18px; color:var(--text-dim);">従来のAI</h3>
+          <ul class="blist dim-dots">
+            <li style="font-size:1.3rem; line-height:2.2;">1回ずつ指示が必要</li>
+            <li style="font-size:1.3rem; line-height:2.2;">出力をコピペして自分で編集</li>
+            <li style="font-size:1.3rem; line-height:2.2;">ファイル保存も自分で</li>
+            <li style="font-size:1.3rem; line-height:2.2;">「手伝ってくれる」レベル</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; font-size:2rem; color:var(--cyan); opacity:0.35;">→</div>
+      <div class="col">
+        <div class="card" style="height:100%; border-color:rgba(0,212,255,0.2);">
+          <h3 class="cyan" style="font-size:1.5rem; margin-bottom:18px;">Claude Code</h3>
+          <ul class="blist">
+            <li style="font-size:1.3rem; line-height:2.2;">一度の指示で複数タスク実行</li>
+            <li style="font-size:1.3rem; line-height:2.2;">ファイル作成・保存まで自動</li>
+            <li style="font-size:1.3rem; line-height:2.2;">寝てる間に作業が終わってる</li>
+            <li style="font-size:1.3rem; line-height:2.2;">「代わりにやってくれる」レベル</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card-glow" style="margin-top:28px; padding:18px 52px;">
+      <p class="cyan" style="font-size:1.8rem; font-weight:900;">"手伝う" から "任せられる" へ</p>
+    </div>
+  </div>
+  <div class="page-num">10</div>
+</div>
+
+<!-- ========== 11: 実演してみます ========== -->
+<div class="slide bg-deep">
+  <div class="orb orb-center"></div>
+  <div class="flex-center">
+    <p style="font-size:1.6rem; color:var(--text-dim); margin-bottom:32px;">実際、どうやって時間を生み出すのか...？</p>
+    <div class="card-highlight" style="padding:32px 80px;">
+      <h1 class="cyan" style="font-size:3.2rem;">実演してみます。</h1>
+    </div>
+  </div>
+  <div class="page-num">11</div>
+</div>
+
+<!-- ========== 12: 実演① ========== -->
+<div class="slide bg-gradient">
+  <div class="orb orb-cyan" style="top:30%; left:10%;"></div>
+  <div class="flex-center">
+    <span class="tag" style="margin-bottom:36px;">LIVE DEMO 01</span>
+    <h1 class="cyan" style="font-size:3.2rem; margin-bottom:10px;">投稿ネタを</h1>
+    <h1 class="cyan" style="font-size:3.8rem;">30秒で10個出す</h1>
+  </div>
+  <div class="page-num">12</div>
+</div>
+
+<!-- ========== 13: 実演② ========== -->
+<div class="slide bg-gradient">
+  <div class="orb orb-purple" style="top:20%; right:10%;"></div>
+  <div class="flex-center">
+    <span class="tag" style="margin-bottom:36px;">LIVE DEMO 02</span>
+    <h1 class="cyan" style="font-size:3.2rem; margin-bottom:10px;">1週間分の投稿を</h1>
+    <h1 class="cyan" style="font-size:3.8rem;">3分で作る</h1>
+  </div>
+  <div class="page-num">13</div>
+</div>
+
+<!-- ========== 14: 実演③ ========== -->
+<div class="slide bg-gradient">
+  <div class="orb orb-pink" style="left:auto; right:5%; top:40%;"></div>
+  <div class="flex-center">
+    <span class="tag" style="margin-bottom:36px;">LIVE DEMO 03</span>
+    <h1 class="cyan" style="font-size:3.2rem; margin-bottom:14px;">売れるnoteのテーマを出す</h1>
+    <h2 class="cyan" style="font-size:2.6rem; font-weight:700;">自分のジャンルで構成案を作る</h2>
+  </div>
+  <div class="page-num">14</div>
+</div>
+
+<!-- ========== 15: とはいえ... ========== -->
+<div class="slide bg-dark">
+  <div class="orb orb-purple" style="top:40%; left:50%; transform:translateX(-50%);"></div>
+  <div class="flex-center">
+    <div class="q-icon">🤔</div>
+    <h2 style="font-size:2rem; color:var(--text-dim); margin-bottom:12px;">とはいえ...</h2>
+    <h1 style="font-size:3rem; margin-bottom:12px;">「私には難しそう...」</h1>
+    <p style="font-size:1.6rem; color:var(--text-dim);">そう思った方、多いと思います。</p>
+  </div>
+  <div class="page-num">15</div>
+</div>
+
+<!-- ========== 16: 質問 — 最も重要なこと ========== -->
+<div class="slide bg-gradient">
+  <div class="orb orb-cyan" style="top:-80px; right:20%;"></div>
+  <div class="flex-center">
+    <h1 class="cyan" style="font-size:2.4rem; margin-bottom:10px;">AIエージェントを使いこなす上で</h1>
+    <h1 class="cyan" style="font-size:3rem; margin-bottom:32px;">最も重要なことは？</h1>
+    <div class="divider"></div>
+    <p style="font-size:1.5rem; color:var(--text-dim); margin-top:24px; line-height:2;">正解はないです！<br>みんなの意見が聞きたいです！</p>
+    <div class="comment-box" style="margin-top:28px;">
+      自由にZoomチャットで書いてみてね！
+    </div>
+  </div>
+  <div class="page-num">16</div>
+</div>
+
+<!-- ========== 17: 答え — 環境 ========== -->
+<div class="slide bg-deep">
+  <div class="orb orb-center" style="opacity:0.1;"></div>
+  <div class="flex-center">
+    <span class="label">THE ANSWER</span>
+    <p style="font-size:1.5rem; color:var(--text-dim); margin-bottom:28px;">最も重要なこと、それは...</p>
+    <div class="card-highlight" style="margin-bottom:32px; padding:40px 80px;">
+      <h1 class="cyan" style="font-size:5.5rem; letter-spacing:0.2em;">環境</h1>
+    </div>
+    <div class="divider"></div>
+    <p style="font-size:1.6rem; margin-top:24px; text-align:center; line-height:2;">
+      <span style="font-weight:900;">仲間</span>と<span style="font-weight:900;">正しい道筋</span>がある環境が<br>
+      成長スピードを<span class="cyan" style="font-weight:900;">圧倒的に</span>変えます。
+    </p>
+  </div>
+  <div class="page-num">17</div>
+</div>
+
+<!-- ========== 18: なぜ「環境」なのか（シンプル版） ========== -->
+<div class="slide bg-navy">
+  <div class="orb orb-purple" style="top:10%; right:5%;"></div>
+  <div class="orb orb-cyan" style="bottom:10%; left:5%;"></div>
+  <div style="display:flex; flex-direction:column; height:100%; justify-content:center; align-items:center; position:relative; z-index:1;">
+    <span class="label">WHY ?</span>
+    <h1 class="cyan text-center" style="font-size:2.6rem; margin-bottom:36px;">なぜ「環境」が最重要なのか</h1>
+    <div class="reasons">
+      <div class="reason">
+        <span class="reason-icon">⚡</span>
+        <h3>情報が1日で変わる</h3>
+        <p>昨日の正解が<br><span class="keyword">今日の不正解</span>になる世界</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">📉</span>
+        <h3>単発の情報では<br>もう追いつけない</h3>
+        <p>noteも投稿も<br><span class="keyword">翌日には古くなる</span></p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🚀</span>
+        <h3>最新情報 +<br>すぐ聞ける = 最強</h3>
+        <p><span class="keyword">もう一生noteは<br>買わなくていい</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">18</div>
+</div>
+
+<!-- ========== 19: 3ヶ月後のあなた ========== -->
+<div class="slide bg-dark">
+  <div class="orb orb-cyan" style="top:auto; bottom:-40px; right:15%;"></div>
+  <div style="display:flex; flex-direction:column; height:100%; justify-content:center; align-items:center; position:relative; z-index:1;">
+    <span class="label">YOUR FUTURE</span>
+    <h1 class="cyan text-center" style="font-size:2.8rem; margin-bottom:36px;">3ヶ月後のあなた</h1>
+    <ul class="blist" style="padding-left:20px;">
+      <li>複数アカウントを余裕で運用している</li>
+      <li>収益の柱が増えている</li>
+      <li>時間と心に余裕がある</li>
+      <li>家族との時間が増えている</li>
+    </ul>
+    <div class="divider" style="margin:32px auto;"></div>
+    <p style="font-size:1.5rem; font-weight:700; color:var(--text-dim); text-align:center;">「1アカウントで必死」だった頃が<br>懐かしくなります</p>
+  </div>
+  <div class="page-num">19</div>
+</div>
+
+<!-- ========== 20: エンディング ========== -->
+<div class="slide bg-deep">
+  <div class="orb orb-center" style="opacity:0.08;"></div>
+  <div class="flex-center">
+    <p style="font-size:1.6rem; color:var(--text-dim); margin-bottom:6px;">今日お伝えしたのは</p>
+    <p style="font-size:1.6rem; color:var(--text-dim); margin-bottom:32px;">ほんの入り口です</p>
+    <div class="card-highlight" style="padding:32px 64px; margin-bottom:28px;">
+      <h1 class="cyan" style="font-size:3rem; line-height:1.6;">「やってみたい」<br>「もっと知りたい」</h1>
+    </div>
+    <p style="font-size:1.5rem; font-weight:700; color:var(--text-dim);">そう思ってもらえたら嬉しいです</p>
+  </div>
+  <div class="page-num">20</div>
+</div>
+
+<!-- ========== 21: コメントお願い！ ========== -->
+<div class="slide bg-gradient">
+  <div class="orb orb-cyan" style="top:10%; left:10%;"></div>
+  <div class="orb orb-purple" style="bottom:10%; right:10%;"></div>
+  <div class="flex-center">
+    <div class="q-icon">🔥</div>
+    <h1 class="cyan" style="font-size:3rem; margin-bottom:12px;">もっと学びたい！頑張りたい！</h1>
+    <h1 style="font-size:2.6rem; margin-bottom:32px;">そんなやる気に満ちてる方！</h1>
+    <div class="divider"></div>
+    <p style="font-size:1.8rem; font-weight:900; margin-top:28px; margin-bottom:12px;">把握したいので<span class="cyan">コメント</span>ください！</p>
+    <p style="font-size:1.3rem; color:var(--text-dim); margin-top:16px;">アイコン未設定の方は<br><span style="color:var(--text); font-weight:700;">Threadsのアカウント名</span>も一緒に送ってもらえると嬉しいです！</p>
+  </div>
+  <div class="page-num">21</div>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()">← PREV</button>
+  <button onclick="nextSlide()">NEXT →</button>
+</div>
+<div class="slide-counter" id="counter">1 / 21</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + slides.length;
+  }
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+</script>
+
+</body>
+</html>
